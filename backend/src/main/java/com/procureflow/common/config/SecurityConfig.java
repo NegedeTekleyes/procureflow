@@ -74,6 +74,20 @@ public class SecurityConfig {
                                 "/api/v1/users",
                                 "/api/v1/users/**")
                         .hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/budgets")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/v1/budgets/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/budgets/**")
+                        .hasAnyRole("ADMIN", "FINANCE", "MANAGER")
                         .anyRequest().authenticated()
                 )
 
