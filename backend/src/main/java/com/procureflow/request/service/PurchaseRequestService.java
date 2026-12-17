@@ -9,11 +9,13 @@ import com.procureflow.common.exception.ResourceNotFoundException;
 import com.procureflow.org.domain.Role;
 import com.procureflow.org.domain.User;
 import com.procureflow.request.domain.LineItem;
+import com.procureflow.web.dto.PurchaseRequestResponse;
 import com.procureflow.request.domain.PurchaseRequest;
 import com.procureflow.request.domain.RequestStatus;
 import com.procureflow.request.repository.PurchaseRequestRepository;
 import com.procureflow.org.service.UserService;
 import com.procureflow.audit.service.AuditService;
+import com.procureflow.web.mapper.PurchaseRequestMapper;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -45,7 +47,7 @@ public class PurchaseRequestService {
     }
 
     @Transactional
-    public PurchaseRequest createDraft(
+    public PurchaseRequestResponse  createDraft(
             Long requesterId,
             String title,
             String justification
@@ -98,11 +100,14 @@ public class PurchaseRequestService {
                 null
         );
 
-        return savedRequest;
+        PurchaseRequest flushedRequest =
+                purchaseRequestRepository.saveAndFlush(savedRequest);
+
+        return PurchaseRequestMapper.toResponse(flushedRequest);
     }
 
     @Transactional
-    public PurchaseRequest addLineItem(
+    public PurchaseRequestResponse  addLineItem(
             Long requestId,
             Long requesterId,
             String description,
@@ -175,13 +180,13 @@ public class PurchaseRequestService {
         }
 
         request.setTotalAmount(totalAmount);
-
-        return purchaseRequestRepository.save(request);
+        PurchaseRequest savedRequest = purchaseRequestRepository.saveAndFlush(request);
+        return PurchaseRequestMapper.toResponse(savedRequest);
     }
 
 
     @Transactional
-    public PurchaseRequest editDraft(
+    public PurchaseRequestResponse editDraft(
             Long requestId,
             Long requesterId,
             Long expectedVersion,
@@ -309,13 +314,13 @@ public class PurchaseRequestService {
                 "Purchase request draft updated",
                 null
         );
-
-        return updatedRequest;
+        PurchaseRequest savedRequest = purchaseRequestRepository.saveAndFlush(updatedRequest);
+        return PurchaseRequestMapper.toResponse(savedRequest);
     }
 
 
     @Transactional(readOnly = true)
-    public PurchaseRequest getById(
+    public PurchaseRequestResponse getById(
             Long requestId,
             Long requesterId
     ) {
@@ -335,13 +340,12 @@ public class PurchaseRequestService {
                     "Purchase request not found."
             );
         }
-
-        return request;
+        return PurchaseRequestMapper.toResponse(request);
     }
 
 
     @Transactional(readOnly = true)
-    public Page<PurchaseRequest> getVisibleRequests(
+    public Page<PurchaseRequestResponse> getVisibleRequests(
             Long requesterId,
             RequestStatus status,
             String search,
@@ -373,15 +377,18 @@ public class PurchaseRequestService {
                         ? null
                         : search.trim();
         Pageable safePageable = normalizePageable(pageable);
-        return purchaseRequestRepository.findVisibleRequests(
-                requester.getId(),
-                departmentId,
-                canViewDepartmentRequests,
-                canViewAllRequests,
-                status,
-                normalizedSearch,
-                safePageable
-        );
+        Page<PurchaseRequest> requests =
+                purchaseRequestRepository.findVisibleRequests(
+                        requester.getId(),
+                        departmentId,
+                        canViewDepartmentRequests,
+                        canViewAllRequests,
+                        status,
+                        normalizedSearch,
+                        safePageable
+                );
+
+        return requests.map(PurchaseRequestMapper::toResponse);
     }
     private Pageable normalizePageable(Pageable pageable) {
         if (pageable == null) {
@@ -442,52 +449,7 @@ public class PurchaseRequestService {
         );
     }
     @Transactional
-    public PurchaseRequest cancel(Long requestId, Long actorId) {
-
-        PurchaseRequest request = purchaseRequestRepository.findById(requestId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Purchase request not found."));
-
-        User actor = userService.getById(actorId);
-
-        // Only the request owner can cancel it.
-        if (!request.getRequester().getId().equals(actor.getId())) {
-            throw new ForbiddenException(
-                    "You are not allowed to cancel this purchase request."
-            );
-        }
-
-        // Only DRAFT and SUBMITTED requests can be cancelled.
-        if (request.getStatus() != RequestStatus.DRAFT
-                && request.getStatus() != RequestStatus.SUBMITTED) {
-            throw new ConflictException(
-                    "Only DRAFT or SUBMITTED requests can be cancelled."
-            );
-        }
-
-        String previousStatus = request.getStatus().name();
-
-        request.setStatus(RequestStatus.CANCELLED);
-
-        PurchaseRequest savedRequest = purchaseRequestRepository.save(request);
-
-        auditService.record(
-                AuditEntityType.PURCHASE_REQUEST,
-                savedRequest.getId(),
-                AuditAction.CANCEL,
-                previousStatus,
-                RequestStatus.CANCELLED.name(),
-                actor,
-                null,
-                null
-        );
-
-        return savedRequest;
-    }
-
-
-    @Transactional
-    public PurchaseRequest cancelRequest(Long requestId, Long requesterId) {
+    public PurchaseRequestResponse cancelRequest(Long requestId, Long requesterId) {
 
         // 1. Find the purchase request
         PurchaseRequest request = purchaseRequestRepository.findByIdForUpdate(requestId)
@@ -534,7 +496,8 @@ public class PurchaseRequestService {
         );
 
         // 9. Save and return
-        return purchaseRequestRepository.save(request);
+        PurchaseRequest savedRequest = purchaseRequestRepository.saveAndFlush(request);
+        return PurchaseRequestMapper.toResponse(savedRequest);
     }
 
 }

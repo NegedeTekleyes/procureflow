@@ -25,7 +25,7 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
     @EntityGraph(attributePaths = "department")
     @Override
     List<Budget> findAll();
-    
+
     // for concurrency control
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
