@@ -2,11 +2,10 @@
 package com.procureflow.controller;
 
 import com.procureflow.common.exception.ResourceNotFoundException;
-import com.procureflow.org.domain.Department;
-import com.procureflow.org.domain.User;
-import com.procureflow.org.repository.DepartmentRepository;
-import com.procureflow.org.service.UserService;
-import com.procureflow.common.config.JwtProperties;
+import com.procureflow.entites.Department;
+import com.procureflow.entites.User;
+import com.procureflow.repository.DepartmentRepository;
+import com.procureflow.service.UserService;
 import com.procureflow.web.dto.CreateUserRequest;
 import com.procureflow.web.dto.ResetPasswordRequest;
 import com.procureflow.web.dto.UpdateUserRequest;

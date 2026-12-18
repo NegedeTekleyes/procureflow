@@ -3,8 +3,8 @@ package com.procureflow.controller;
 
 import com.procureflow.web.dto.BootstrapAdminRequest;
 import com.procureflow.web.dto.UserResponse;
-import com.procureflow.org.domain.User;
-import com.procureflow.org.service.UserService;
+import com.procureflow.entites.User;
+import com.procureflow.service.UserService;
 
 import jakarta.validation.Valid;
 

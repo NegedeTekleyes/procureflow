@@ -1,10 +1,10 @@
 
 package com.procureflow.controller;
 
-import com.procureflow.budget.domain.Budget;
-import com.procureflow.budget.service.BudgetService;
-import com.procureflow.org.domain.User;
-import com.procureflow.org.service.UserService;
+import com.procureflow.entites.Budget;
+import com.procureflow.service.BudgetService;
+import com.procureflow.entites.User;
+import com.procureflow.service.UserService;
 import com.procureflow.web.dto.BudgetResponse;
 import com.procureflow.web.dto.CreateBudgetRequest;
 import com.procureflow.web.dto.UpdateBudgetRequest;

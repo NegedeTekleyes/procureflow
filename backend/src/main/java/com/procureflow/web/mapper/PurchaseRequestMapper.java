@@ -1,6 +1,6 @@
 package com.procureflow.web.mapper;
 
-import com.procureflow.request.domain.PurchaseRequest;
+import com.procureflow.entites.PurchaseRequest;
 import com.procureflow.web.dto.PurchaseRequestResponse;
 
 import java.util.stream.Collectors;

@@ -1,10 +1,10 @@
 package com.procureflow.controller;
 
-import com.procureflow.org.domain.User;
-import com.procureflow.org.service.UserService;
-import com.procureflow.request.domain.RequestStatus;
-import com.procureflow.request.service.LineItemInput;
-import com.procureflow.request.service.PurchaseRequestService;
+import com.procureflow.entites.User;
+import com.procureflow.service.UserService;
+import com.procureflow.enums.RequestStatus;
+import com.procureflow.dtos.LineItemInput;
+import com.procureflow.service.PurchaseRequestService;
 import com.procureflow.web.dto.CreatePurchaseRequest;
 import com.procureflow.web.dto.AddLineItemRequest;
 import com.procureflow.web.dto.EditPurchaseRequest;
@@ -141,6 +141,26 @@ public class PurchaseRequestController {
         return ResponseEntity.ok(requests);
     }
 
+
+    @PostMapping("/{id}/submit")
+    public  ResponseEntity<PurchaseRequestResponse> submitRequest(@PathVariable Long id,@AuthenticationPrincipal Jwt jwt){
+        User actor = getActor(jwt);
+        PurchaseRequestResponse submitted = purchaseRequestService.submitRequest(id, actor.getId());
+        return  ResponseEntity.ok(submitted);
+    }
+
+    @PostMapping("/{id}/manager-approve")
+    public ResponseEntity<PurchaseRequestResponse> managerApprove(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        User actor = getActor(jwt);
+
+        PurchaseRequestResponse approved =
+                purchaseRequestService.managerApprove(id, actor.getId());
+
+        return ResponseEntity.ok(approved);
+    }
     // CANCEL REQUEST
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<PurchaseRequestResponse> cancelRequest(

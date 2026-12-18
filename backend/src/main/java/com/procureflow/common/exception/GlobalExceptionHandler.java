@@ -132,6 +132,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -224,6 +225,31 @@ public class GlobalExceptionHandler {
         problem.setProperty("field", exception.getField());
 
         return ResponseEntity.badRequest().body(problem);
+    }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ProblemDetail> handleResponseStatus(
+            ResponseStatusException exception
+    ) {
+        HttpStatus status = HttpStatus.valueOf(
+                exception.getStatusCode().value()
+        );
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                status,
+                exception.getReason() != null
+                        ? exception.getReason()
+                        : "Request could not be completed."
+        );
+
+        problem.setTitle(status.getReasonPhrase());
+        problem.setProperty(
+                "code",
+                status == HttpStatus.TOO_MANY_REQUESTS
+                        ? "TOO_MANY_REQUESTS"
+                        : "HTTP_" + status.value()
+        );
+
+        return ResponseEntity.status(status).body(problem);
     }
 
     @ExceptionHandler(Exception.class)

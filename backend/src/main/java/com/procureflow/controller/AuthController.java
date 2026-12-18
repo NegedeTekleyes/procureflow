@@ -1,7 +1,8 @@
 
 package com.procureflow.controller;
 
-import com.procureflow.auth.AuthService;
+import com.procureflow.service.AuthService;
+import com.procureflow.service.RefreshTokenService;
 import com.procureflow.web.dto.LoginRequest;
 import com.procureflow.web.dto.LoginResponse;
 import com.procureflow.common.config.RefreshProperties;
@@ -25,16 +26,20 @@ public class AuthController {
 
     private final AuthService authService;
     private final RefreshProperties refreshProperties;
+    private final RefreshTokenService refreshTokenService;
     private final boolean cookieSecure;
 
     public AuthController(
             AuthService authService,
             RefreshProperties refreshProperties,
+            RefreshTokenService refreshTokenService,
             @Value("${procureflow.cookie.secure:true}")
             boolean cookieSecure
     ) {
         this.authService = authService;
         this.refreshProperties = refreshProperties;
+        this.refreshTokenService = refreshTokenService;
+
         this.cookieSecure = cookieSecure;
     }
 
@@ -131,5 +136,33 @@ public class AuthController {
                         refreshCookie.toString()
                 )
                 .body(response);
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @CookieValue(
+                    name = "pf_refresh",
+                    required = false
+            ) String rawRefreshToken
+    ) {
+
+        // Revoke the refresh token in the database.
+        refreshTokenService.revokeRefreshToken(rawRefreshToken);
+
+        // Clear the refresh cookie in the browser.
+        ResponseCookie clearCookie = ResponseCookie
+                .from("pf_refresh", "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Strict")
+                .path("/api/v1/auth")
+                .maxAge(Duration.ZERO)
+                .build();
+
+        return ResponseEntity.noContent()
+                .header(
+                        HttpHeaders.SET_COOKIE,
+                        clearCookie.toString()
+                )
+                .build();
     }
 }

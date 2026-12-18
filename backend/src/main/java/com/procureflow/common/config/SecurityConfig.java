@@ -88,6 +88,13 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/budgets/**")
                         .hasAnyRole("ADMIN", "FINANCE", "MANAGER")
+                        .requestMatchers(
+                                "/api/v1/purchase-requests/*/manager-approve"
+                        ).hasRole("MANAGER")
+                        .requestMatchers("/api/v1/approvals/manager/**")
+                        .hasRole("MANAGER")
+                        .requestMatchers("/api/v1/approvals/finance/**").hasRole("FINANCE")
+
                         .anyRequest().authenticated()
                 )
 

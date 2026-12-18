@@ -1,10 +1,10 @@
 
 package com.procureflow.controller;
 
-import com.procureflow.org.domain.Department;
-import com.procureflow.org.domain.User;
-import com.procureflow.org.service.DepartmentService;
-import com.procureflow.org.service.UserService;
+import com.procureflow.entites.Department;
+import com.procureflow.entites.User;
+import com.procureflow.service.DepartmentService;
+import com.procureflow.service.UserService;
 import com.procureflow.web.dto.CreateDepartmentRequest;
 import com.procureflow.web.dto.DepartmentResponse;
 
