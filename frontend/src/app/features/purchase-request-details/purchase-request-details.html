@@ -1,0 +1,684 @@
+<section class="pf-page">
+
+  <!-- Page navigation -->
+  <a routerLink="/purchase-requests" class="back-link">
+    <span class="back-icon">←</span>
+    Back to Purchase Requests
+  </a>
+
+  <!-- Loading state -->
+  @if (loading()) {
+    <div class="state-card" role="status">
+      <div class="loading-spinner"></div>
+      <h3>Loading purchase request...</h3>
+      <p>Please wait while we retrieve the request information.</p>
+    </div>
+  }
+
+  <!-- Error state -->
+  @else if (error()) {
+    <div class="state-card error-state" role="alert">
+      <div class="state-icon">!</div>
+      <h3>Unable to load request</h3>
+      <p>{{ error() }}</p>
+
+      <a routerLink="/purchase-requests" class="secondary-button">
+        Return to Requests
+      </a>
+    </div>
+  }
+
+  <!-- Request details -->
+  @else if (request(); as item) {
+
+    <!-- Page heading -->
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">PROCUREMENT / REQUEST DETAILS</span>
+        <h1>Purchase Request Details</h1>
+        <p>Review the information and status of this purchase request.</p>
+      </div>
+
+      <div class="header-actions">
+
+        <span
+          class="status-badge"
+          [class.status-draft]="item.status === 'DRAFT'"
+          [class.status-submitted]="item.status === 'SUBMITTED'"
+          [class.status-pending-finance]="item.status === 'PENDING_FINANCE'"
+          [class.status-ordered]="item.status === 'ORDERED'"
+          [class.status-rejected]="item.status === 'REJECTED'"
+          [class.status-cancelled]="item.status === 'CANCELLED'">
+
+          <span class="status-dot"></span>
+          {{ item.status.replace('_', ' ') }}
+        </span>
+
+        @if (item.status === 'DRAFT' && !editingDraft()) {
+
+          <button
+            type="button"
+            class="edit-button"
+            [disabled]="savingDraft() || submittingRequest() || addingItem()"
+            (click)="startEditing()">
+            Edit Draft
+          </button>
+
+          <button
+            type="button"
+            class="submit-button"
+            [disabled]="submittingRequest() || item.items.length === 0"
+            (click)="submitRequest()">
+
+            @if (submittingRequest()) {
+              <span class="button-spinner"></span>
+              Submitting...
+            } @else {
+              Submit for Approval
+            }
+
+          </button>
+        }
+
+      </div>
+    </header>
+
+    <!-- Submit error -->
+    @if (submitError()) {
+      <div class="form-error-banner" role="alert">
+        {{ submitError() }}
+      </div>
+    }
+
+    <!-- Request summary -->
+    <section class="summary-card">
+      <div class="summary-main">
+        <div class="request-icon">PR</div>
+
+        <div class="request-identity">
+          <span class="field-label">REQUEST NUMBER</span>
+          <h2>{{ item.requestNumber }}</h2>
+          <p>{{ item.title }}</p>
+        </div>
+      </div>
+
+      <div class="summary-amount">
+        <span class="field-label">TOTAL REQUEST AMOUNT</span>
+        <strong>
+          {{ item.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+    </section>
+
+    <!-- Edit form -->
+    @if (editingDraft()) {
+
+      <section class="details-card edit-draft-card">
+
+        <div class="section-heading">
+          <div>
+            <h3>Edit Purchase Request</h3>
+            <p>Update the request information and its complete list of items.</p>
+          </div>
+
+          <span class="item-count">
+            {{ editItems.length }} / 50 items
+          </span>
+        </div>
+
+        @if (editError()) {
+          <div class="form-error-banner" role="alert">
+            {{ editError() }}
+          </div>
+        }
+
+        <form
+          [formGroup]="editForm"
+          (ngSubmit)="saveDraft()"
+          class="edit-draft-form">
+
+          <!-- General request information -->
+          <div class="edit-form-section">
+            <h4>Request Information</h4>
+
+            <div class="form-field">
+              <label for="editTitle">Request Title</label>
+
+              <input
+                id="editTitle"
+                type="text"
+                formControlName="title"
+                maxlength="200"
+                placeholder="Enter purchase request title">
+
+              @if (
+                editForm.controls.title.touched &&
+                editForm.controls.title.hasError('required')
+              ) {
+                <span class="field-error">
+                  Request title is required.
+                </span>
+              }
+
+              @if (
+                editForm.controls.title.touched &&
+                editForm.controls.title.hasError('minlength')
+              ) {
+                <span class="field-error">
+                  Title must contain at least 5 characters.
+                </span>
+              }
+
+              @if (
+                editForm.controls.title.touched &&
+                editForm.controls.title.hasError('maxlength')
+              ) {
+                <span class="field-error">
+                  Title cannot exceed 200 characters.
+                </span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="editJustification">Justification</label>
+
+              <textarea
+                id="editJustification"
+                formControlName="justification"
+                rows="5"
+                maxlength="2000"
+                placeholder="Explain why this purchase is required">
+              </textarea>
+
+              @if (
+                editForm.controls.justification.touched &&
+                editForm.controls.justification.hasError('required')
+              ) {
+                <span class="field-error">
+                  Justification is required.
+                </span>
+              }
+
+              @if (
+                editForm.controls.justification.touched &&
+                editForm.controls.justification.hasError('minlength')
+              ) {
+                <span class="field-error">
+                  Justification must contain at least 10 characters.
+                </span>
+              }
+
+              @if (
+                editForm.controls.justification.touched &&
+                editForm.controls.justification.hasError('maxlength')
+              ) {
+                <span class="field-error">
+                  Justification cannot exceed 2,000 characters.
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Editable line items -->
+          <div class="edit-form-section">
+
+            <div class="edit-items-heading">
+              <div>
+                <h4>Purchase Request Items</h4>
+                <p>Update, add or remove items from this request.</p>
+              </div>
+
+              <button
+                type="button"
+                class="add-edit-item-button"
+                [disabled]="editItems.length >= 50 || savingDraft()"
+                (click)="addEditItem()">
+                + Add Item
+              </button>
+            </div>
+
+            <div formArrayName="items" class="edit-items-list">
+
+              @for (itemForm of editItems.controls; track itemForm; let i = $index) {
+
+                <div
+                  class="edit-item-row"
+                  [formGroupName]="i">
+
+                  <div class="edit-item-number">
+                    Item {{ i + 1 }}
+                  </div>
+
+                  <div class="form-field description-field">
+                    <label [for]="'editDescription' + i">
+                      Description
+                    </label>
+
+                    <input
+                      [id]="'editDescription' + i"
+                      type="text"
+                      formControlName="description"
+                      maxlength="300"
+                      placeholder="Enter item description">
+
+                    @if (
+                      itemForm.controls.description.touched &&
+                      itemForm.controls.description.hasError('required')
+                    ) {
+                      <span class="field-error">
+                        Description is required.
+                      </span>
+                    }
+
+                    @if (
+                      itemForm.controls.description.touched &&
+                      itemForm.controls.description.hasError('maxlength')
+                    ) {
+                      <span class="field-error">
+                        Maximum 300 characters.
+                      </span>
+                    }
+                  </div>
+
+                  <div class="edit-item-fields">
+
+                    <div class="form-field">
+                      <label [for]="'editQuantity' + i">Quantity</label>
+
+                      <input
+                        [id]="'editQuantity' + i"
+                        type="number"
+                        formControlName="quantity"
+                        min="1"
+                        max="100000"
+                        step="1">
+
+                      @if (
+                        itemForm.controls.quantity.touched &&
+                        itemForm.controls.quantity.invalid
+                      ) {
+                        <span class="field-error">
+                          Enter a whole number between 1 and 100,000.
+                        </span>
+                      }
+                    </div>
+
+                    <div class="form-field">
+                      <label [for]="'editUnitCost' + i">
+                        Unit Cost (ETB)
+                      </label>
+
+                      <input
+                        [id]="'editUnitCost' + i"
+                        type="number"
+                        formControlName="unitCost"
+                        min="0"
+                        max="9999999.99"
+                        step="0.01">
+
+                      @if (
+                        itemForm.controls.unitCost.touched &&
+                        itemForm.controls.unitCost.invalid
+                      ) {
+                        <span class="field-error">
+                          Enter a valid amount with up to 2 decimal places.
+                        </span>
+                      }
+                    </div>
+
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-edit-item-button"
+                    [disabled]="savingDraft()"
+                    (click)="removeEditItem(i)"
+                    [attr.aria-label]="'Remove item ' + (i + 1)">
+                    Remove
+                  </button>
+
+                </div>
+
+              } @empty {
+                <div class="empty-items">
+                  <h4>No items in this request</h4>
+                  <p>Add at least one item or save the draft without items if your backend permits it.</p>
+                </div>
+              }
+
+            </div>
+          </div>
+
+          <!-- Edit form actions -->
+          <div class="edit-form-actions">
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="savingDraft()"
+              (click)="cancelEditing()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="savingDraft() || editForm.invalid">
+
+              @if (savingDraft()) {
+                <span class="button-spinner"></span>
+                Saving Changes...
+              } @else {
+                Save Changes
+              }
+
+            </button>
+
+          </div>
+
+        </form>
+      </section>
+
+    } @else {
+
+      <!-- Read-only request information -->
+      <section class="details-card">
+
+        <div class="section-heading">
+          <div>
+            <h3>Request Information</h3>
+            <p>Basic information provided when the request was created.</p>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item full-width">
+            <span class="field-label">REQUEST TITLE</span>
+            <p>{{ item.title }}</p>
+          </div>
+
+          <div class="detail-item full-width">
+            <span class="field-label">JUSTIFICATION</span>
+            <p class="justification">{{ item.justification }}</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Purchase request line items -->
+      <section class="details-card items-card">
+
+        <div class="section-heading">
+          <div>
+            <h3>Purchase Request Items</h3>
+            <p>Products or services included in this purchase request.</p>
+          </div>
+
+          <span class="item-count">
+            {{ item.items.length }} / 50 items
+          </span>
+        </div>
+
+        @if (item.items.length > 0) {
+
+          <div class="items-table-wrapper">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th class="number-column">Quantity</th>
+                  <th class="number-column">Unit Cost</th>
+                  <th class="number-column">Line Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (line of item.items; track line.id) {
+                  <tr>
+                    <td class="item-description">
+                      {{ line.description }}
+                    </td>
+
+                    <td class="number-column">
+                      {{ line.quantity }}
+                    </td>
+
+                    <td class="number-column">
+                      {{ line.unitCost | currency:'ETB':'symbol':'1.2-2' }}
+                    </td>
+
+                    <td class="number-column line-total">
+                      {{ line.lineTotal | currency:'ETB':'symbol':'1.2-2' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+
+              <tfoot>
+                <tr>
+                  <td colspan="3">Total Request Amount</td>
+                  <td class="number-column grand-total">
+                    {{ item.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+        } @else {
+          <div class="empty-items">
+            <h4>No items added yet</h4>
+            <p>Add the products or services required for this purchase request.</p>
+          </div>
+        }
+
+        <!-- Add item form: available only for draft requests -->
+        @if (item.status === 'DRAFT') {
+
+          @if (item.items.length < 50) {
+
+            <div class="add-item-section">
+
+              <div class="add-item-heading">
+                <div>
+                  <h4>Add Purchase Item</h4>
+                  <p>Enter the description, quantity and unit cost.</p>
+                </div>
+              </div>
+
+              @if (addItemError()) {
+                <div class="form-error-banner" role="alert">
+                  {{ addItemError() }}
+                </div>
+              }
+
+              <form
+                [formGroup]="lineItemForm"
+                (ngSubmit)="addLineItem()"
+                class="line-item-form">
+
+                <div class="form-field description-field">
+                  <label for="itemDescription">Item Description</label>
+
+                  <input
+                    id="itemDescription"
+                    type="text"
+                    formControlName="description"
+                    placeholder="e.g. Office laptop"
+                    maxlength="300"
+                    autocomplete="off">
+
+                  @if (
+                    lineItemForm.controls.description.touched &&
+                    lineItemForm.controls.description.hasError('required')
+                  ) {
+                    <span class="field-error">
+                      Item description is required.
+                    </span>
+                  }
+
+                  @if (
+                    lineItemForm.controls.description.touched &&
+                    lineItemForm.controls.description.hasError('maxlength')
+                  ) {
+                    <span class="field-error">
+                      Description cannot exceed 300 characters.
+                    </span>
+                  }
+                </div>
+
+                <div class="form-row">
+
+                  <div class="form-field">
+                    <label for="itemQuantity">Quantity</label>
+
+                    <input
+                      id="itemQuantity"
+                      type="number"
+                      formControlName="quantity"
+                      min="1"
+                      max="100000"
+                      step="1">
+
+                    @if (
+                      lineItemForm.controls.quantity.touched &&
+                      lineItemForm.controls.quantity.invalid
+                    ) {
+                      <span class="field-error">
+                        Enter a whole number between 1 and 100,000.
+                      </span>
+                    }
+                  </div>
+
+                  <div class="form-field">
+                    <label for="itemUnitCost">Unit Cost (ETB)</label>
+
+                    <input
+                      id="itemUnitCost"
+                      type="number"
+                      formControlName="unitCost"
+                      min="0"
+                      max="9999999.99"
+                      step="0.01">
+
+                    @if (
+                      lineItemForm.controls.unitCost.touched &&
+                      lineItemForm.controls.unitCost.invalid
+                    ) {
+                      <span class="field-error">
+                        Enter a valid amount with up to 2 decimal places.
+                      </span>
+                    }
+                  </div>
+
+                </div>
+
+                <div class="line-total-preview">
+                  <span>Estimated line total</span>
+                  <strong>
+                    {{ calculateLineTotal() | currency:'ETB':'symbol':'1.2-2' }}
+                  </strong>
+                </div>
+
+                <div class="form-actions">
+                  <button
+                    type="submit"
+                    class="primary-button"
+                    [disabled]="addingItem() || lineItemForm.invalid">
+
+                    @if (addingItem()) {
+                      <span class="button-spinner"></span>
+                      Adding Item...
+                    } @else {
+                      Add Item
+                    }
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+          } @else {
+            <div class="item-limit-notice">
+              This request has reached the maximum of 50 items.
+            </div>
+          }
+
+        } @else {
+          <p class="items-readonly-note">
+            Items can only be added while the purchase request is in draft status.
+          </p>
+        }
+
+      </section>
+    }
+
+    <!-- Requester information -->
+    <section class="details-card">
+      <div class="section-heading">
+        <div>
+          <h3>Requester Information</h3>
+          <p>Details about the employee who created this request.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="field-label">REQUESTER</span>
+          <p>{{ item.requesterName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <span class="field-label">DEPARTMENT</span>
+          <p>{{ item.departmentName || 'Not available' }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status and dates -->
+    <section class="details-card">
+      <div class="section-heading">
+        <div>
+          <h3>Request Status</h3>
+          <p>Current processing information.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="field-label">CURRENT STATUS</span>
+          <p>{{ item.status.replace('_', ' ') }}</p>
+        </div>
+
+        <div class="detail-item">
+          <span class="field-label">SUBMITTED DATE</span>
+          <p>
+            @if (item.submittedAt) {
+              {{ item.submittedAt | date:'medium' }}
+            } @else {
+              Not submitted yet
+            }
+          </p>
+        </div>
+      </div>
+
+      @if (item.rejectionReason) {
+        <div class="rejection-notice">
+          <span class="field-label">REJECTION REASON</span>
+          <p>{{ item.rejectionReason }}</p>
+        </div>
+      }
+    </section>
+
+    <!-- Page footer -->
+    <footer class="details-footer">
+      <span>Request reference: {{ item.requestNumber }}</span>
+
+      <a routerLink="/purchase-requests" class="secondary-button">
+        Back to Requests
+      </a>
+    </footer>
+
+  }
+
+</section>

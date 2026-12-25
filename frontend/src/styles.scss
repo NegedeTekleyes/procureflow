@@ -1,0 +1,155 @@
+
+@use '@angular/material' as mat;
+
+/* =====================================
+   ANGULAR MATERIAL THEME
+===================================== */
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$magenta-palette,
+      tertiary: mat.$violet-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  height: 100%;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* =====================================
+   PROCUREFLOW DESIGN SYSTEM
+===================================== */
+
+:root {
+  --pf-primary: #4B1E78;
+  --pf-secondary: #21BAB7;
+
+  --pf-background: #f5f7fa;
+  --pf-surface: #ffffff;
+
+  --pf-text: #263238;
+  --pf-muted: #777777;
+
+  --pf-border: #e8eaf0;
+  --pf-radius: 10px;
+  --pf-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+  --pf-sidebar-width: 250px;
+  --pf-sidebar-collapsed-width: 76px;
+  --pf-header-height: 85px;
+
+  --pf-page-padding: 35px;
+  --pf-content-gap: 20px;
+}
+
+/* =====================================
+   GLOBAL RESET
+===================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+
+  background: var(--pf-background);
+  color: var(--pf-text);
+  font-family: Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* =====================================
+   GLOBAL RESPONSIVE VARIABLES
+===================================== */
+
+/* Desktop */
+@media (min-width: 1025px) {
+  :root {
+    --pf-page-padding: 35px;
+  }
+}
+
+/* Laptop and tablet */
+@media (max-width: 1024px) {
+  :root {
+    --pf-page-padding: 24px;
+    --pf-header-height: 75px;
+  }
+}
+
+/* Mobile and tablet */
+@media (max-width: 768px) {
+  :root {
+    --pf-page-padding: 20px;
+    --pf-header-height: 65px;
+    --pf-content-gap: 15px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  :root {
+    --pf-page-padding: 14px;
+    --pf-content-gap: 12px;
+  }
+}
+
+/* =====================================
+   REUSABLE PAGE STYLES
+===================================== */
+
+.pf-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--pf-page-padding);
+}
+
+.pf-card {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius);
+  box-shadow: var(--pf-shadow);
+}
+
+.pf-responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 240px), 1fr)
+  );
+  gap: var(--pf-content-gap);
+}
+
+.pf-responsive-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pf-responsive-table table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}

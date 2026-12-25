@@ -1,0 +1,42 @@
+
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <app-sidebar
+    [collapsed]="sidebarCollapsed()"
+    (collapsedChange)="sidebarCollapsed.set($event)">
+  </app-sidebar>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-layout">
+
+    <!-- Topbar -->
+    <header class="topbar">
+
+      <div class="topbar-heading">
+        <h2>Dashboard</h2>
+        <p>Welcome back to ProcureFlow</p>
+      </div>
+
+      <div class="topbar-actions">
+
+        <span class="role-label">
+          {{ currentUser()?.role }}
+        </span>
+
+        <button type="button" class="logout-button" (click)="logout()">
+          <svg lucideLogOut [size]="18"></svg>
+          <span>Logout</span>
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- Page content -->
+    <main class="dashboard-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

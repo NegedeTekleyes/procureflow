@@ -1,0 +1,107 @@
+
+<section class="recent-requests">
+
+  <div class="section-header">
+    <div>
+      <h2>Recent Purchase Requests</h2>
+      <p>Latest purchase requests across your organization</p>
+    </div>
+
+    <a routerLink="/purchase-requests" class="view-all-link">
+      View all requests →
+    </a>
+  </div>
+
+  @if (loading()) {
+
+    <div class="state-container">
+      <div class="loading-spinner"></div>
+      <p>Loading purchase requests...</p>
+    </div>
+
+  } @else if (error()) {
+
+    <div class="state-container error-state">
+      <p>Unable to load recent purchase requests.</p>
+
+      <button type="button" (click)="reload()">
+        Try again
+      </button>
+    </div>
+
+  } @else if (requests().length === 0) {
+
+    <div class="state-container empty-state">
+      <div class="empty-icon">📄</div>
+      <h3>No purchase requests yet</h3>
+      <p>Purchase requests will appear here when they are created.</p>
+    </div>
+
+  } @else {
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Request</th>
+            <th>Requester</th>
+            <th>Department</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (request of requests(); track request.id) {
+            <tr>
+              <td>
+                <span class="request-number">
+                  {{ request.requestNumber }}
+                </span>
+                <span class="request-title">
+                  {{ request.title }}
+                </span>
+              </td>
+
+              <td>{{ request.requesterName }}</td>
+
+              <td>{{ request.departmentName }}</td>
+
+              <td class="amount">
+                {{ request.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class]="getStatusClass(request.status)">
+                  {{ request.status.replaceAll('_', ' ') }}
+                </span>
+              </td>
+
+              <td>
+                @if (request.submittedAt) {
+                  {{ request.submittedAt | date:'mediumDate' }}
+                } @else {
+                  <span class="not-submitted">Not submitted</span>
+                }
+              </td>
+
+              <td>
+                <a
+                  [routerLink]="['/purchase-requests', request.id]"
+                  class="view-link">
+                  View Details →
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  }
+
+</section>

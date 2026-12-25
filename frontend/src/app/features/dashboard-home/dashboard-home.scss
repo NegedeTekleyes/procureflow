@@ -1,0 +1,29 @@
+
+.dashboard-home {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.welcome-section {
+  margin-bottom: 4px;
+
+  h1 {
+    margin: 0 0 8px;
+    color: var(--pf-primary);
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: 14px;
+  }
+}
+
+.dashboard-section {
+  width: 100%;
+  min-width: 0;
+}

@@ -1,0 +1,307 @@
+
+<section class="approval-page">
+
+  <!-- Page heading -->
+  <header class="page-header">
+    <div class="heading-content">
+      <span class="eyebrow">WORKFLOW MANAGEMENT</span>
+      <h1>Manager Approvals</h1>
+      <p>Review and make decisions on purchase requests submitted by your department.</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="refresh()"
+      [disabled]="store.loading() || store.processingRequestId() !== null">
+      <span class="refresh-icon">↻</span>
+      Refresh
+    </button>
+  </header>
+
+  <!-- Queue summary -->
+  <div class="summary-card">
+    <div class="summary-icon">✓</div>
+    <div>
+      <span class="summary-label">Pending manager approvals</span>
+      <strong class="summary-value">{{ store.totalElements() }}</strong>
+    </div>
+  </div>
+
+  <!-- Success message -->
+  @if (store.successMessage(); as message) {
+    <div class="alert alert-success" role="status">
+      <span class="alert-icon">✓</span>
+      {{ message }}
+    </div>
+  }
+
+  <!-- Error message -->
+  @if (store.actionError(); as error) {
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon">!</span>
+      {{ error }}
+    </div>
+  }
+
+  <!-- Approval queue -->
+  <div class="queue-card">
+
+    <div class="queue-header">
+      <div>
+        <h2>Approval Queue</h2>
+        <p>Purchase requests awaiting your review</p>
+      </div>
+
+      <span class="queue-count">
+        {{ store.totalElements() }} requests
+      </span>
+    </div>
+
+    <!-- Loading state -->
+    @if (store.loading()) {
+      <div class="state-container" role="status">
+        <div class="loading-spinner"></div>
+        <h3>Loading approval queue...</h3>
+        <p>Please wait while we retrieve the requests.</p>
+      </div>
+    }
+
+    <!-- Empty state -->
+    @else if (store.requests().length === 0) {
+      <div class="state-container empty-state">
+        <div class="empty-icon">✓</div>
+        <h3>No pending approvals</h3>
+        <p>There are currently no purchase requests waiting for your review.</p>
+      </div>
+    }
+
+    <!-- Requests table -->
+    @else {
+      <div class="table-wrapper">
+        <table class="approval-table">
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>Requester</th>
+              <th>Department</th>
+              <th>Title</th>
+              <th>Total Amount</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (request of store.requests(); track request.id) {
+              <tr>
+                <td>
+                  <span class="request-number">
+                    {{ request.requestNumber }}
+                  </span>
+                </td>
+
+                <td>{{ request.requesterName }}</td>
+
+                <td>{{ request.departmentName }}</td>
+
+                <td class="request-title">
+                  {{ request.title }}
+                </td>
+
+                <td class="amount">
+                  {{ request.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+                </td>
+
+                <td class="date-cell">
+                  @if (request.submittedAt) {
+                    {{ request.submittedAt | date:'mediumDate' }}
+                  } @else {
+                    <span class="muted">Not available</span>
+                  }
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <a
+                      class="review-button"
+                      [routerLink]="['/purchase-requests', request.id]">
+                      Review
+                    </a>
+
+                    <button
+                      type="button"
+                      class="approve-button"
+                      (click)="approve(request.id)"
+                      [disabled]="store.processingRequestId() !== null">
+                      Approve
+                    </button>
+
+                    <button
+                      type="button"
+                      class="reject-button"
+                      (click)="openRejectionForm(request.id)"
+                      [disabled]="store.processingRequestId() !== null">
+                      Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Rejection form for the selected request -->
+              @if (rejectingRequestId() === request.id) {
+                <tr class="rejection-row">
+                  <td colspan="7">
+                    <div class="rejection-panel">
+                      <div class="rejection-heading">
+                        <div>
+                          <h3>Reject {{ request.requestNumber }}</h3>
+                          <p>Provide a clear reason for rejecting this request.</p>
+                        </div>
+
+                        <button
+                          type="button"
+                          class="close-button"
+                          aria-label="Close rejection form"
+                          (click)="closeRejectionForm()">
+                          ×
+                        </button>
+                      </div>
+
+                      <label [for]="'rejection-' + request.id">
+                        Rejection comment
+                      </label>
+
+                      <textarea
+                        [id]="'rejection-' + request.id"
+                        [ngModel]="rejectionComment()"
+                        (ngModelChange)="rejectionComment.set($event)"
+                        name="rejectionComment"
+                        rows="3"
+                        minlength="5"
+                        maxlength="500"
+                        placeholder="Explain why this purchase request is being rejected...">
+                      </textarea>
+
+                      <div class="form-footer">
+                        <span class="character-count">
+                          {{ rejectionComment().length }}/500 characters
+                        </span>
+
+                        <div class="form-actions">
+                          <button
+                            type="button"
+                            class="cancel-button"
+                            (click)="closeRejectionForm()">
+                            Cancel
+                          </button>
+
+                          <button
+                            type="button"
+                            class="confirm-reject-button"
+                            (click)="reject(request.id)"
+                            [disabled]="
+                              rejectionComment().trim().length < 5 ||
+                              rejectionComment().trim().length > 500 ||
+                              store.processingRequestId() !== null">
+                            Confirm Rejection
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <footer class="pagination">
+        <span class="pagination-info">
+          Page {{ store.currentPage() + 1 }} of {{ store.totalPages() }}
+          <span class="muted">
+            ({{ store.totalElements() }} total requests)
+          </span>
+        </span>
+
+        <div class="pagination-actions">
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="previousPage()"
+            [disabled]="!canGoPrevious() || store.loading()">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="nextPage()"
+            [disabled]="!canGoNext() || store.loading()">
+            Next
+          </button>
+        </div>
+      </footer>
+    }
+  </div>
+
+
+<!-- Approval Confirmation Modal -->
+@if (approvalConfirmationRequestId() !== null) {
+  <div
+    class="modal-backdrop"
+    (click)="cancelApproval()">
+
+    <section
+      class="confirmation-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="approval-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="confirmation-icon">
+        <svg lucideClipboardCheck [size]="28"></svg>
+      </div>
+
+      <h2 id="approval-modal-title">
+        Confirm Purchase Approval
+      </h2>
+
+      <p>
+        Are you sure you want to approve this purchase request?
+        Once approved, it will proceed to the next approval stage.
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="modal-cancel-button"
+          (click)="cancelApproval()"
+          [disabled]="store.processingRequestId() !== null">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="modal-confirm-button"
+          (click)="confirmApproval()"
+          [disabled]="store.processingRequestId() !== null">
+
+          @if (
+            store.processingRequestId() ===
+            approvalConfirmationRequestId()
+          ) {
+            Processing...
+          } @else {
+            Yes, Approve Request
+          }
+        </button>
+      </div>
+
+    </section>
+  </div>
+}
+
+</section>

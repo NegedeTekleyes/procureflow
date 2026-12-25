@@ -1,0 +1,169 @@
+
+<aside class="sidebar" [class.sidebar-collapsed]="collapsed">
+
+  <!-- Sidebar brand and toggle -->
+  <div class="brand">
+
+    <div class="brand-info">
+      <div class="brand-logo">P</div>
+      <span class="brand-name">ProcureFlow</span>
+    </div>
+
+    <button
+      type="button"
+      class="sidebar-toggle"
+      (click)="toggleSidebar()"
+      [attr.aria-expanded]="!collapsed"
+      [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+      [title]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+
+      @if (collapsed) {
+        <svg lucideMenu [size]="20"></svg>
+      } @else {
+        <svg lucidePanelLeftClose [size]="20"></svg>
+      }
+
+    </button>
+
+  </div>
+
+  <!-- Workspace -->
+  <div class="sidebar-section">
+
+    <p class="section-title">WORKSPACE</p>
+
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+      title="Dashboard">
+
+      <svg lucideHouse class="nav-icon" [size]="20"></svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    @if (hasNavigation('purchaseRequests')) {
+      <a
+        routerLink="/purchase-requests"
+        routerLinkActive="active"
+        class="nav-item"
+        title="Purchase Requests">
+
+        <svg lucideFileText class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Purchase Requests</span>
+      </a>
+    }
+
+    @if (hasNavigation('approvals')) {
+      <a
+        [routerLink]="currentUser()?.role === 'FINANCE'
+          ? '/approvals/finance'
+          : '/approvals/manager'"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="Approvals">
+
+        <svg lucideClipboardCheck class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Approvals</span>
+      </a>
+    }
+
+  </div>
+
+  <!-- Management -->
+  <div class="sidebar-section">
+
+    @if (
+      hasNavigation('users') ||
+      hasNavigation('departments') ||
+      hasNavigation('budgets') ||
+      hasNavigation('auditLogs') ||
+      hasNavigation('teamRequests')
+    ) {
+      <p class="section-title">MANAGEMENT</p>
+    }
+
+    @if (hasNavigation('users')) {
+      <a
+        routerLink="/users"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="User Management">
+
+        <svg lucideUsers class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Users</span>
+      </a>
+    }
+
+    @if (hasNavigation('departments')) {
+      <a
+        routerLink="/departments"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="Department Management">
+
+        <svg lucideBuilding2 class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Departments</span>
+      </a>
+    }
+
+    @if (hasNavigation('budgets')) {
+      <a
+        routerLink="/budgets"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="Budgets">
+
+        <svg lucideWallet class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Budgets</span>
+      </a>
+    }
+
+    @if (hasNavigation('auditLogs')) {
+      <a
+        routerLink="/audit-logs"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="Audit Logs">
+
+        <svg lucideClipboardList class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Audit Logs</span>
+      </a>
+    }
+
+    @if (hasNavigation('teamRequests')) {
+      <a
+        routerLink="/team-requests"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        title="Team Requests">
+
+        <svg lucideClipboardCheck class="nav-icon" [size]="20"></svg>
+        <span class="nav-label">Team Requests</span>
+      </a>
+    }
+
+  </div>
+
+  <!-- User profile -->
+  <div class="sidebar-bottom">
+
+    <div class="user-avatar">
+      {{ currentUser()?.fullName?.charAt(0) }}
+    </div>
+
+    <div class="user-details">
+      <strong>{{ currentUser()?.fullName }}</strong>
+      <small>{{ currentUser()?.role }}</small>
+    </div>
+
+  </div>
+
+</aside>

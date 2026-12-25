@@ -1,0 +1,125 @@
+
+<section class="dashboard-analytics">
+
+  @if (loading()) {
+
+    <div class="analytics-state">
+      <div class="loading-spinner"></div>
+      <p>Loading procurement analytics...</p>
+    </div>
+
+  } @else if (error()) {
+
+    <div class="analytics-state error-state">
+      <p>{{ error() }}</p>
+
+      <button type="button" (click)="reload()">
+        Try again
+      </button>
+    </div>
+
+  } @else if (statistics(); as stats) {
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <article class="summary-card total-card">
+        <div class="card-icon">
+          <span>▤</span>
+        </div>
+
+        <div class="card-content">
+          <p>Requests You Can Access</p>
+          <h2>{{ stats.total }}</h2>
+          <span>All request statuses</span>
+        </div>
+      </article>
+
+      <article class="summary-card pending-card">
+        <div class="card-icon">
+          <span>◷</span>
+        </div>
+
+        <div class="card-content">
+          <p>Pending Approval</p>
+          <h2>{{ stats.pendingApproval }}</h2>
+          <span>Submitted and finance review</span>
+        </div>
+      </article>
+
+      <article class="summary-card ordered-card">
+        <div class="card-icon">
+          <span>✓</span>
+        </div>
+
+        <div class="card-content">
+          <p>Ordered Requests</p>
+          <h2>{{ stats.ordered }}</h2>
+          <span>Successfully ordered</span>
+        </div>
+      </article>
+
+      <article class="summary-card draft-card">
+        <div class="card-icon">
+          <span>✎</span>
+        </div>
+
+        <div class="card-content">
+          <p>Draft Requests</p>
+          <h2>{{ stats.draft }}</h2>
+          <span>Not yet submitted</span>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Analytics Graph -->
+    <section class="status-analytics">
+
+      <div class="analytics-header">
+        <div>
+          <h2>Request Status Distribution</h2>
+          <p>Purchase requests grouped by their current status</p>
+        </div>
+
+        <span class="analytics-total">
+          {{ stats.total }} Requests
+        </span>
+      </div>
+
+      <div class="chart-container">
+
+        @for (item of statusData(); track item.label) {
+
+          <div class="chart-row">
+
+            <div class="chart-label">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.count }}</strong>
+            </div>
+
+            <div class="chart-track">
+              <div
+                class="chart-bar"
+                [style.width.%]="item.percentage"
+                [style.background]="item.color">
+              </div>
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+      @if (stats.total === 0) {
+        <p class="no-data">
+          No purchase request data is available yet.
+        </p>
+      }
+
+    </section>
+
+  }
+
+</section>

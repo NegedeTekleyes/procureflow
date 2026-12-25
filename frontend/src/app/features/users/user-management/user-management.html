@@ -1,0 +1,482 @@
+
+<section class="pf-page">
+
+  <!-- Page heading -->
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>User Management</h1>
+      <p class="page-description">
+        Manage user accounts, roles, departments, and account access.
+      </p>
+    </div>
+
+    <button class="primary-button" type="button" (click)="openCreateDialog()">
+      <span class="button-icon">+</span>
+      Create User
+    </button>
+  </header>
+
+  <!-- Summary cards -->
+  <section class="summary-grid" aria-label="User account summary">
+    <article class="summary-card">
+      <div class="summary-icon total-icon">U</div>
+      <div>
+        <p>Total Users</p>
+        <h2>{{ store.totalUsers() }}</h2>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon active-icon">✓</div>
+      <div>
+        <p>Active Users</p>
+        <h2>{{ store.activeUsers() }}</h2>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon disabled-icon">!</div>
+      <div>
+        <p>Disabled Users</p>
+        <h2>{{ store.disabledUsers() }}</h2>
+      </div>
+    </article>
+  </section>
+
+  <!-- Feedback messages -->
+  @if (store.successMessage()) {
+    <div class="alert success-alert" role="status">
+      {{ store.successMessage() }}
+    </div>
+  }
+
+  @if (store.error()) {
+    <div class="alert error-alert" role="alert">
+      {{ store.error() }}
+    </div>
+  }
+
+  <!-- User list -->
+  <section class="users-panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>All Users</h2>
+        <p>View and manage registered ProcureFlow users.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="refresh()"
+        [disabled]="store.loading()">
+        Refresh
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+
+      <div class="search-field">
+        <label for="user-search">Search users</label>
+        <input
+          id="user-search"
+          type="search"
+          placeholder="Search by name or email..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event); applyFilters()">
+      </div>
+
+      <div class="filter-field">
+        <label for="role-filter">Role</label>
+        <select
+          id="role-filter"
+          [ngModel]="selectedRole()"
+          (ngModelChange)="selectedRole.set($event); applyFilters()">
+          <option value="">All roles</option>
+          @for (role of roles; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="status-filter">Account status</label>
+        <select
+          id="status-filter"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event); applyFilters()">
+          <option value="ALL">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="DISABLED">Disabled</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="text-button clear-button"
+        (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+
+    <!-- Loading -->
+    @if (store.loading()) {
+      <div class="state-container" role="status">
+        <div class="loading-spinner"></div>
+        <p>Loading users...</p>
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!store.loading()) {
+      @if (store.filteredUsers().length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th class="actions-heading">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                user of store.filteredUsers();
+                track trackUser($index, user)
+              ) {
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <div class="avatar">
+                        {{ user.fullName.charAt(0).toUpperCase() }}
+                      </div>
+                      <span class="user-name">{{ user.fullName }}</span>
+                    </div>
+                  </td>
+
+                  <td class="email-cell">{{ user.email }}</td>
+
+                  <td>
+                    <span class="role-badge" [class]="'role-badge role-' + user.role.toLowerCase()">
+                      {{ user.role }}
+                    </span>
+                  </td>
+
+                  <td>{{ departmentName(user.departmentId) }}</td>
+
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-active]="user.enabled"
+                      [class.status-disabled]="!user.enabled">
+                      <span class="status-dot"></span>
+                      {{ user.enabled ? 'Active' : 'Disabled' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="action-buttons">
+                      <button
+                        type="button"
+                        class="action-button edit-action"
+                        title="Edit user"
+                        (click)="openEditDialog(user)">
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-button"
+                        title="Reset password"
+                        (click)="openResetPasswordDialog(user)">
+                        Password
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-button"
+                        [class.enable-action]="!user.enabled"
+                        [class.disable-action]="user.enabled"
+                        [disabled]="store.processingUserId() === user.id"
+                        (click)="openStatusDialog(user)">
+                        {{ store.processingUserId() === user.id
+                          ? 'Processing...'
+                          : user.enabled ? 'Disable' : 'Enable' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="state-container empty-state">
+          <div class="empty-icon">U</div>
+          <h3>No users found</h3>
+          <p>Try changing your search or filters.</p>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Dialogs -->
+  @if (activeDialog()) {
+    <div class="modal-backdrop" (click)="closeDialog()">
+
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()">
+
+        <!-- Create user -->
+        @if (activeDialog() === 'create') {
+          <div class="modal-header">
+            <div>
+              <h2>Create User</h2>
+              <p>Add a new user to ProcureFlow.</p>
+            </div>
+            <button type="button" class="close-button" (click)="closeDialog()">×</button>
+          </div>
+
+          <form (ngSubmit)="createUser()">
+            <div class="form-field">
+              <label for="create-name">Full name</label>
+              <input
+                id="create-name"
+                type="text"
+                name="createFullName"
+                required
+                [ngModel]="createFullName()"
+                (ngModelChange)="createFullName.set($event)"
+                placeholder="Enter full name">
+            </div>
+
+            <div class="form-field">
+              <label for="create-email">Email address</label>
+              <input
+                id="create-email"
+                type="email"
+                name="createEmail"
+                required
+                [ngModel]="createEmail()"
+                (ngModelChange)="createEmail.set($event)"
+                placeholder="user@example.com">
+            </div>
+
+            <div class="form-field">
+              <label for="create-password">Initial password</label>
+              <input
+                id="create-password"
+                type="password"
+                name="createPassword"
+                required
+                [ngModel]="createPassword()"
+                (ngModelChange)="createPassword.set($event)"
+                placeholder="Enter initial password">
+            </div>
+
+            <div class="form-field">
+              <label for="create-role">Role</label>
+              <select
+                id="create-role"
+                name="createRole"
+                [ngModel]="createRole()"
+                (ngModelChange)="onCreateRoleChange($event)">
+                @for (role of roles; track role) {
+                  <option [value]="role">{{ role }}</option>
+                }
+              </select>
+            </div>
+
+            @if (requiresDepartment(createRole())) {
+              <div class="form-field">
+                <label for="create-department">Department</label>
+                <select
+                  id="create-department"
+                  name="createDepartment"
+                  required
+                  [ngModel]="createDepartmentId()"
+                  (ngModelChange)="setCreateDepartment($event)">
+                  <option [ngValue]="null">Select department</option>
+                  @for (department of store.departments(); track department.id) {
+                    <option [ngValue]="department.id">
+                      {{ department.name }} ({{ department.code }})
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+
+            @if (formError()) {
+              <p class="form-error" role="alert">{{ formError() }}</p>
+            }
+
+            <div class="modal-actions">
+              <button type="button" class="secondary-button" (click)="closeDialog()">
+                Cancel
+              </button>
+              <button type="submit" class="primary-button" [disabled]="store.saving()">
+                {{ store.saving() ? 'Creating...' : 'Create User' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Edit user -->
+        @if (activeDialog() === 'edit' && selectedUser(); as user) {
+          <div class="modal-header">
+            <div>
+              <h2>Edit User</h2>
+              <p>Update {{ user.fullName }}'s account details.</p>
+            </div>
+            <button type="button" class="close-button" (click)="closeDialog()">×</button>
+          </div>
+
+          <form (ngSubmit)="updateUser()">
+            <div class="form-field">
+              <label for="edit-name">Full name</label>
+              <input
+                id="edit-name"
+                type="text"
+                name="editFullName"
+                required
+                [ngModel]="editFullName()"
+                (ngModelChange)="editFullName.set($event)">
+            </div>
+
+            <div class="form-field">
+              <label>Email address</label>
+              <input type="email" [value]="user.email" disabled>
+              <small>Email cannot be changed through this operation.</small>
+            </div>
+
+            <div class="form-field">
+              <label>Role</label>
+              <input type="text" [value]="user.role" disabled>
+              <small>Role cannot be changed through this operation.</small>
+            </div>
+
+            @if (requiresDepartment(user.role)) {
+              <div class="form-field">
+                <label for="edit-department">Department</label>
+                <select
+                  id="edit-department"
+                  name="editDepartment"
+                  required
+                  [ngModel]="editDepartmentId()"
+                  (ngModelChange)="setEditDepartment($event)">
+                  <option [ngValue]="null">Select department</option>
+                  @for (department of store.departments(); track department.id) {
+                    <option [ngValue]="department.id">
+                      {{ department.name }} ({{ department.code }})
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+
+            @if (formError()) {
+              <p class="form-error" role="alert">{{ formError() }}</p>
+            }
+
+            <div class="modal-actions">
+              <button type="button" class="secondary-button" (click)="closeDialog()">
+                Cancel
+              </button>
+              <button type="submit" class="primary-button" [disabled]="store.processingUserId() === user.id">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Reset password -->
+        @if (activeDialog() === 'reset' && selectedUser(); as user) {
+          <div class="modal-header">
+            <div>
+              <h2>Reset Password</h2>
+              <p>Set a new password for {{ user.fullName }}.</p>
+            </div>
+            <button type="button" class="close-button" (click)="closeDialog()">×</button>
+          </div>
+
+          <form (ngSubmit)="resetUserPassword()">
+            <div class="form-field">
+              <label for="new-password">New password</label>
+              <input
+                id="new-password"
+                type="password"
+                name="newPassword"
+                required
+                [ngModel]="newPassword()"
+                (ngModelChange)="newPassword.set($event)"
+                placeholder="Enter new password">
+            </div>
+
+            @if (formError()) {
+              <p class="form-error" role="alert">{{ formError() }}</p>
+            }
+
+            <div class="modal-actions">
+              <button type="button" class="secondary-button" (click)="closeDialog()">
+                Cancel
+              </button>
+              <button type="submit" class="primary-button" [disabled]="store.processingUserId() === user.id">
+                Reset Password
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Enable / disable confirmation -->
+        @if (activeDialog() === 'status' && selectedUser(); as user) {
+          <div class="modal-header">
+            <div>
+              <h2>{{ user.enabled ? 'Disable User' : 'Enable User' }}</h2>
+              <p>Confirm this account status change.</p>
+            </div>
+            <button type="button" class="close-button" (click)="closeDialog()">×</button>
+          </div>
+
+          <div class="confirmation-content">
+            <p>
+              Are you sure you want to
+              <strong>{{ user.enabled ? 'disable' : 'enable' }}</strong>
+              the account belonging to <strong>{{ user.fullName }}</strong>?
+            </p>
+            @if (user.enabled) {
+              <p class="warning-text">
+                This user will no longer be able to access ProcureFlow.
+              </p>
+            }
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" (click)="closeDialog()">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="primary-button"
+              [class.danger-button]="user.enabled"
+              [disabled]="store.processingUserId() === user.id"
+              (click)="confirmStatusChange()">
+              {{ store.processingUserId() === user.id
+                ? 'Processing...'
+                : user.enabled ? 'Disable Account' : 'Enable Account' }}
+            </button>
+          </div>
+        }
+
+      </section>
+    </div>
+  }
+</section>

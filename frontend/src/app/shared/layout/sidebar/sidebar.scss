@@ -1,0 +1,259 @@
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+
+  width: var(--pf-sidebar-width, 250px);
+  min-width: var(--pf-sidebar-width, 250px);
+  height: 100vh;
+  flex: 0 0 var(--pf-sidebar-width, 250px);
+
+  transition:
+    width 0.3s ease,
+    min-width 0.3s ease,
+    flex-basis 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+ background: linear-gradient(
+  180deg,
+  #168F91 0%,
+  #258D9B 20%,
+  #367C9E 40%,
+  #45669A 60%,
+  #514B8C 80%,
+  #4B1E78 100%
+);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition: padding 0.3s ease;
+}
+
+
+
+/* Brand */
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px 40px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.brand-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-info > span {
+  white-space: nowrap;
+}
+
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  background: #21BAB7;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* Toggle */
+
+.sidebar-toggle {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background: #21BAB7;
+}
+
+/* Sections */
+
+.sidebar-section {
+  margin-bottom: 30px;
+}
+
+.section-title {
+  color: #c5b4d8;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  padding-left: 12px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+/* Navigation */
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  color: #eee7f5;
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-item.active {
+  background: #21BAB7;
+  color: white;
+  font-weight: 600;
+}
+
+.nav-item.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nav-icon {
+  width: 20px;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* User profile */
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 20px 5px 5px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #21BAB7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.user-details strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.user-details small {
+  font-size: 11px;
+  color: #d6c7e5;
+}
+
+/* =========================
+   COLLAPSED SIDEBAR
+========================= */
+
+:host(.sidebar-collapsed) {
+  width: var(--pf-sidebar-collapsed-width, 72px);
+  min-width: var(--pf-sidebar-collapsed-width, 72px);
+  flex: 0 0 var(--pf-sidebar-collapsed-width, 72px);
+}
+
+.sidebar.sidebar-collapsed {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.sidebar.sidebar-collapsed .brand {
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 5px 0 35px;
+}
+
+.sidebar.sidebar-collapsed .brand-info {
+  justify-content: center;
+}
+
+.sidebar.sidebar-collapsed .brand-info > span {
+  display: none;
+}
+
+.sidebar.sidebar-collapsed .sidebar-toggle {
+  width: 38px;
+  height: 30px;
+}
+
+.sidebar.sidebar-collapsed .section-title {
+  display: none;
+}
+
+.sidebar.sidebar-collapsed .nav-item {
+  justify-content: center;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.sidebar.sidebar-collapsed .nav-label {
+  display: none;
+}
+
+.sidebar.sidebar-collapsed .sidebar-bottom {
+  justify-content: center;
+}
+
+.sidebar.sidebar-collapsed .user-details {
+  display: none;
+}

@@ -1,0 +1,221 @@
+
+<section class="pf-page">
+
+  <!-- Page heading -->
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>Department Management</h1>
+      <p class="page-description">
+        Create and manage the departments used across ProcureFlow.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="openDialog()">
+      <span class="button-icon">+</span>
+      Create Department
+    </button>
+  </header>
+
+  <!-- Summary -->
+  <section class="summary-grid">
+    <article class="summary-card">
+      <div class="summary-icon">D</div>
+      <div>
+        <p>Total Departments</p>
+        <h2>{{ store.totalDepartments() }}</h2>
+      </div>
+    </article>
+  </section>
+
+  <!-- Feedback -->
+  @if (store.successMessage()) {
+    <div class="alert success-alert" role="status">
+      {{ store.successMessage() }}
+    </div>
+  }
+
+  @if (store.error()) {
+    <div class="alert error-alert" role="alert">
+      {{ store.error() }}
+    </div>
+  }
+
+  <!-- Department list -->
+  <section class="departments-panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>All Departments</h2>
+        <p>Departments registered in your organization.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="refresh()"
+        [disabled]="store.loading()">
+        Refresh
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="filter-bar">
+      <div class="search-field">
+        <label for="department-search">Search departments</label>
+        <input
+          id="department-search"
+          type="search"
+          placeholder="Search by department name or code..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)">
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (store.loading()) {
+      <div class="state-container" role="status">
+        <div class="loading-spinner"></div>
+        <p>Loading departments...</p>
+      </div>
+    }
+
+    <!-- Department table -->
+    @if (!store.loading()) {
+      @if (filteredDepartments().length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Department Code</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                department of filteredDepartments();
+                track trackDepartment($index, department)
+              ) {
+                <tr>
+                  <td>
+                    <div class="department-cell">
+                      <div class="department-icon">D</div>
+                      <span>{{ department.name }}</span>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="code-badge">{{ department.code }}</span>
+                  </td>
+
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="state-container empty-state">
+          <div class="empty-icon">D</div>
+          <h3>No departments found</h3>
+          <p>
+            @if (searchTerm().trim()) {
+              Try another search term.
+            } @else {
+              Create your first department to get started.
+            }
+          </p>
+        </div>
+      }
+    }
+
+  </section>
+
+  <!-- Create department dialog -->
+  @if (dialogOpen()) {
+    <div class="modal-backdrop" (click)="closeDialog()">
+
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-department-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2 id="create-department-title">Create Department</h2>
+            <p>Add a new department to your organization.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            aria-label="Close dialog"
+            (click)="closeDialog()">
+            ×
+          </button>
+        </div>
+
+        <form (ngSubmit)="createDepartment()">
+
+          <div class="form-field">
+            <label for="department-code">Department code</label>
+            <input
+              id="department-code"
+              type="text"
+              name="departmentCode"
+              required
+              maxlength="25"
+              placeholder="e.g. IT"
+              [ngModel]="departmentCode()"
+              (ngModelChange)="departmentCode.set($event.toUpperCase())">
+            <small>
+              Use a short unique code. It will be saved in uppercase.
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label for="department-name">Department name</label>
+            <input
+              id="department-name"
+              type="text"
+              name="departmentName"
+              required
+              maxlength="150"
+              placeholder="e.g. Information Technology"
+              [ngModel]="departmentName()"
+              (ngModelChange)="departmentName.set($event)">
+          </div>
+
+          @if (formError()) {
+            <p class="form-error" role="alert">
+              {{ formError() }}
+            </p>
+          }
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="closeDialog()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="store.saving()">
+              {{ store.saving() ? 'Creating...' : 'Create Department' }}
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  }
+
+</section>

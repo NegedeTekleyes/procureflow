@@ -1,0 +1,178 @@
+
+<section class="pf-page">
+
+  <!-- Page heading -->
+  <div class="page-header">
+    <div>
+      <h1>Purchase Requests</h1>
+      <p>View and manage your purchase requests.</p>
+    </div>
+
+   <a
+  routerLink="/purchase-requests/new"
+  class="primary-button">
+
+  <svg lucidePlus [size]="18"></svg>
+  <span>Create Request</span>
+</a>
+  </div>
+
+  <!-- Requests card -->
+  <div class="pf-card">
+
+    <div class="requests-header">
+      <div>
+        <h2>All Requests</h2>
+        <p>Total requests: {{ store.totalElements() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        [disabled]="store.loading()"
+        (click)="store.refresh()">
+
+        <svg lucideRefreshCw
+          [size]="16"
+          [class.spinning]="store.loading()">
+        </svg>
+
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <!-- Loading state -->
+    @if (store.loading()) {
+      <div class="state-message" role="status">
+        <span class="loading-spinner"></span>
+        <p>Loading purchase requests...</p>
+      </div>
+    }
+
+    <!-- Error state -->
+    @else if (store.error()) {
+      <div class="state-message error-message" role="alert">
+        <svg lucideAlertCircle [size]="28"></svg>
+
+        <p>{{ store.error() }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="store.refresh()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Empty state -->
+    @else if (!store.hasRequests()) {
+      <div class="state-message empty-state">
+        <svg lucideFileText [size]="38"></svg>
+        <h3>No purchase requests found</h3>
+        <p>Your purchase requests will appear here.</p>
+      </div>
+    }
+
+    <!-- Requests table -->
+    @else {
+      <div class="pf-responsive-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Request Number</th>
+              <th>Title</th>
+              <th>Requester</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (request of store.requests(); track request.id) {
+              <tr>
+                <td class="request-number">
+                  {{ request.requestNumber }}
+                </td>
+
+                <td>{{ request.title }}</td>
+
+                <td>{{ request.requesterName }}</td>
+
+                <td class="amount-cell">
+                  {{ request.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-draft]="request.status === 'DRAFT'"
+                    [class.status-submitted]="request.status === 'SUBMITTED'"
+                    [class.status-pending-finance]="request.status === 'PENDING_FINANCE'"
+                    [class.status-ordered]="request.status === 'ORDERED'"
+                    [class.status-rejected]="request.status === 'REJECTED'"
+                    [class.status-cancelled]="request.status === 'CANCELLED'">
+                    {{ request.status.replace('_', ' ') }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (request.submittedAt) {
+                    {{ request.submittedAt | date:'mediumDate' }}
+                  } @else {
+                    <span class="muted-text">Not submitted</span>
+                  }
+                </td>
+
+                <!-- View details action -->
+                <td>
+                  <a
+                    class="view-details-link"
+                    [routerLink]="['/purchase-requests', request.id]"
+                    [attr.aria-label]="'View details for ' + request.requestNumber"
+                    title="View request details">
+
+                    <svg lucideEye [size]="16"></svg>
+                    <span>View Details</span>
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+
+        <span>
+          Page {{ store.page() + 1 }} of {{ store.totalPages() }}
+        </span>
+
+        <div class="pagination-actions">
+          <button
+            type="button"
+            [disabled]="!store.hasPreviousPage() || store.loading()"
+            (click)="store.previousPage()">
+
+            <svg lucideChevronLeft [size]="16"></svg>
+            <span>Previous</span>
+          </button>
+
+          <button
+            type="button"
+            [disabled]="!store.hasNextPage() || store.loading()"
+            (click)="store.nextPage()">
+
+            <span>Next</span>
+            <svg lucideChevronRight [size]="16"></svg>
+          </button>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</section>

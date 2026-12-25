@@ -1,0 +1,97 @@
+
+<section class="pf-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Create Purchase Request</h1>
+      <p>Provide the details of the item or service you need.</p>
+    </div>
+  </div>
+
+  <div class="pf-card form-card">
+
+    <div class="form-header">
+      <h2>Request Information</h2>
+      <p>Enter the basic information to create a new draft.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="createDraft()">
+
+      <div class="form-group">
+        <label for="title">Request Title <span>*</span></label>
+
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="e.g. Office laptops for IT department"
+          maxlength="200"
+        />
+
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="field-error">
+            @if (form.controls.title.hasError('required')) {
+              Request title is required.
+            } @else if (form.controls.title.hasError('minlength')) {
+              Title must contain at least 5 characters.
+            } @else {
+              Title cannot exceed 200 characters.
+            }
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="justification">Business Justification <span>*</span></label>
+
+        <textarea
+          id="justification"
+          rows="6"
+          formControlName="justification"
+          placeholder="Explain why this purchase is necessary..."
+          maxlength="2000">
+        </textarea>
+
+        @if (
+          form.controls.justification.touched &&
+          form.controls.justification.invalid
+        ) {
+          <small class="field-error">
+            @if (form.controls.justification.hasError('required')) {
+              Business justification is required.
+            } @else if (form.controls.justification.hasError('minlength')) {
+              Please provide at least 10 characters.
+            } @else {
+              Justification cannot exceed 2000 characters.
+            }
+          </small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="form-error-message" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="form-actions">
+        <a routerLink="/purchase-requests" class="cancel-button">
+          Cancel
+        </a>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="submitting()">
+
+          @if (submitting()) {
+            Creating...
+          } @else {
+            Create Draft
+          }
+        </button>
+      </div>
+
+    </form>
+  </div>
+</section>

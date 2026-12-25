@@ -1,0 +1,271 @@
+
+<section class="pf-page">
+
+  <!-- Page heading -->
+  <header class="page-header">
+    <div class="page-heading">
+      <span class="eyebrow">WORKSPACE</span>
+      <h1>Team Requests</h1>
+      <p>
+        View and track purchase requests submitted within your department.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="refresh()"
+      [disabled]="store.loading()"
+    >
+      <span class="refresh-icon">↻</span>
+      Refresh
+    </button>
+  </header>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <div class="summary-icon">▤</div>
+    <div>
+      <span class="summary-label">Department Requests</span>
+      <strong>{{ store.totalElements() }}</strong>
+      <small>Total visible requests</small>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <section class="filter-card">
+    <div class="filter-heading">
+      <div>
+        <h2>All Department Requests</h2>
+        <p>Search and filter requests by their current status.</p>
+      </div>
+    </div>
+
+    <div class="filter-controls">
+
+      <!-- Search -->
+      <div class="search-field">
+        <label for="request-search">Search requests</label>
+
+        <input
+          id="request-search"
+          type="search"
+          placeholder="Search request number or title..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          (keydown.enter)="applyFilters()"
+        />
+      </div>
+
+      <!-- Status filter -->
+      <div class="status-field">
+        <label for="request-status">Filter by status</label>
+
+        <select
+          id="request-status"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="">All statuses</option>
+
+          @for (status of statusOptions; track status.value) {
+            <option [value]="status.value">
+              {{ status.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="search-button"
+          (click)="applyFilters()"
+          [disabled]="store.loading()"
+        >
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="clear-button"
+          (click)="clearFilters()"
+          [disabled]="store.loading()"
+        >
+          Clear
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Request table -->
+  <section class="table-card">
+
+    @if (store.loading()) {
+      <div class="state-container" role="status">
+        <div class="loading-spinner"></div>
+        <h3>Loading department requests...</h3>
+        <p>Please wait while we retrieve the requests.</p>
+      </div>
+    }
+
+    @else if (store.error()) {
+      <div class="state-container error-state" role="alert">
+        <div class="state-icon">!</div>
+        <h3>Unable to load requests</h3>
+        <p>{{ store.error() }}</p>
+
+        <button
+          type="button"
+          class="search-button"
+          (click)="refresh()"
+        >
+          Try again
+        </button>
+      </div>
+    }
+
+    @else if (!store.hasRequests()) {
+      <div class="state-container">
+        <div class="state-icon">▤</div>
+        <h3>No requests found</h3>
+        <p>
+          There are no department requests matching your current filters.
+        </p>
+
+        @if (searchTerm() || selectedStatus()) {
+          <button
+            type="button"
+            class="clear-button"
+            (click)="clearFilters()"
+          >
+            Clear filters
+          </button>
+        }
+      </div>
+    }
+
+    @else {
+      <div class="table-wrapper">
+        <table class="requests-table">
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>Requester</th>
+              <th>Department</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th class="action-column">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              request of store.requests();
+              track trackRequest($index, request)
+            ) {
+              <tr>
+                <td>
+                  <div class="request-info">
+                    <strong>{{ request.requestNumber }}</strong>
+                    <span>{{ request.title }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="table-primary">
+                    {{ request.requesterName }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="department-name">
+                    {{ request.departmentName }}
+                  </span>
+                </td>
+
+                <td>
+                  <strong class="amount">
+                    {{ request.totalAmount | currency:'ETB':'symbol':'1.2-2' }}
+                  </strong>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class]="getStatusClass(request.status)"
+                  >
+                    {{ getStatusLabel(request.status) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="date-value">
+                    {{ request.submittedAt
+                      ? (request.submittedAt | date:'mediumDate')
+                      : '—'
+                    }}
+                  </span>
+                </td>
+
+                <td>
+                  <a
+                    class="view-button"
+                    [routerLink]="['/purchase-requests', request.id]"
+                    [attr.aria-label]="'View request ' + request.requestNumber"
+                  >
+                    View
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <footer class="pagination">
+
+        <span class="pagination-info">
+          Showing
+          <strong>{{ store.requests().length }}</strong>
+          of
+          <strong>{{ store.totalElements() }}</strong>
+          requests
+        </span>
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="store.previousPage()"
+            [disabled]="!store.hasPreviousPage() || store.loading()"
+          >
+            ← Previous
+          </button>
+
+          <span class="page-indicator">
+            Page {{ currentPageNumber() }} of {{ store.totalPages() }}
+          </span>
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="store.nextPage()"
+            [disabled]="!store.hasNextPage() || store.loading()"
+          >
+            Next →
+          </button>
+
+        </div>
+      </footer>
+    }
+
+  </section>
+
+</section>

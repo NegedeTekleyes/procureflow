@@ -1,0 +1,28 @@
+
+@import '../manager-approval-queue/manager-approval-queue.scss';
+
+// Finance-specific visual adjustments
+.summary-card {
+  .summary-icon {
+    background: #f1edF7;
+    color: #4b1e78;
+    font-size: 21px;
+    font-weight: 750;
+  }
+}
+
+.queue-header {
+  .queue-count {
+    background: #e7f8f7;
+    color: #159c99;
+  }
+}
+
+.confirmation-modal {
+  .confirmation-icon {
+    background: #f1edF7;
+    color: #4b1e78;
+    font-size: 25px;
+    font-weight: 750;
+  }
+}
