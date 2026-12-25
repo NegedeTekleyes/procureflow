@@ -94,7 +94,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/approvals/manager/**")
                         .hasRole("MANAGER")
                         .requestMatchers("/api/v1/approvals/finance/**").hasRole("FINANCE")
-
+                        .requestMatchers(
+                                "/api/v1/audit-logs",
+                                "/api/v1/audit-logs/**"
+                        ).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
 
