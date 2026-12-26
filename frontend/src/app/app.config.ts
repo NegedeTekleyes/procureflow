@@ -15,7 +15,7 @@ import {
 import { routes } from './app.routes';
 import { Auth } from './core/services/auth.service';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
-
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -28,6 +28,7 @@ export const appConfig: ApplicationConfig = {
 
     provideAppInitializer(() => {
       return inject(Auth).restoreSession();
-    })
+    }),
+    provideCharts(withDefaultRegisterables())
   ]
 };

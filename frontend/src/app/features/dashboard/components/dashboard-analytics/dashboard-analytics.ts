@@ -1,167 +1,96 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { BaseChartDirective } from 'ng2-charts';
 
 import {
-  Component,
-  computed,
-  inject
-} from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
-import { CurrencyPipe } from '@angular/common';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { forkJoin, throwError } from 'rxjs';
+  ChartData,
+  ChartOptions
+} from 'chart.js';
 
-import { PurchaseRequestService } from '../../../../core/services/purchase-request.service';
+import { DashboardAnalyticsService } from '../../../../core/services/dashboard-analytics.service';
+import { PurchaseRequestSummary } from '../../../../core/models/purchase-request-summary.model';
+
+type TrendRange = '7' | '30' | '90' | '12m';
 
 @Component({
   selector: 'app-dashboard-analytics',
-  imports: [
-    CurrencyPipe
-  ],
+  standalone: true,
+  imports: [BaseChartDirective],
   templateUrl: './dashboard-analytics.html',
   styleUrl: './dashboard-analytics.scss'
 })
 export class DashboardAnalytics {
 
-  private readonly purchaseRequestService = inject(PurchaseRequestService);
+  private readonly dashboardAnalyticsService =
+    inject(DashboardAnalyticsService);
 
-  // Loads the total and status-based request counts.
-  private readonly analyticsResource = rxResource({
-    params: () => ({
-      page: 0,
-      size: 1
-    }),
+  // Selected graph date range.
+  readonly selectedRange = signal<TrendRange>('30');
 
-    stream: ({ params }) => {
-      if (params.page < 0 || params.size <= 0) {
-        return throwError(
-          () => new Error('Invalid pagination parameters.')
-        );
-      }
+  /**
+   * Converts a JavaScript Date into yyyy-MM-dd
+   * using the browser's local calendar date.
+   */
+  private formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
 
-      return forkJoin({
-        all: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size
-        ),
+    return `${year}-${month}-${day}`;
+  }
 
-        draft: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'DRAFT' }
-        ),
+  /**
+   * Calculates the date range used by the graph.
+   */
+  private readonly dateRange = computed(() => {
 
-        submitted: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'SUBMITTED' }
-        ),
+    const to = new Date();
+    const from = new Date(to);
 
-        pendingFinance: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'PENDING_FINANCE' }
-        ),
+    switch (this.selectedRange()) {
 
-        ordered: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'ORDERED' }
-        ),
+      case '7':
+        from.setDate(from.getDate() - 6);
+        break;
 
-        rejected: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'REJECTED' }
-        ),
+      case '30':
+        from.setDate(from.getDate() - 29);
+        break;
 
-        cancelled: this.purchaseRequestService.getPurchaseRequests(
-          params.page,
-          params.size,
-          { status: 'CANCELLED' }
-        )
-      });
-    }
-  });
+      case '90':
+        from.setDate(from.getDate() - 89);
+        break;
 
-  // Expose the dashboard statistics.
-  readonly statistics = computed(() => {
-    const result = this.analyticsResource.value();
-
-    if (!result) {
-      return null;
+      case '12m':
+        from.setFullYear(from.getFullYear() - 1);
+        break;
     }
 
     return {
-      total: result.all.totalElements,
-      draft: result.draft.totalElements,
-      submitted: result.submitted.totalElements,
-      pendingFinance: result.pendingFinance.totalElements,
-      ordered: result.ordered.totalElements,
-      rejected: result.rejected.totalElements,
-      cancelled: result.cancelled.totalElements,
-
-      pendingApproval:
-        result.submitted.totalElements +
-        result.pendingFinance.totalElements
+      from: this.formatDate(from),
+      to: this.formatDate(to)
     };
   });
 
-  readonly loading = this.analyticsResource.isLoading;
+  /**
+   * Retrieves graph data whenever the selected range changes.
+   */
+  private readonly trendResource = rxResource({
+    params: () => this.dateRange(),
 
-  // Prepare the status distribution for the graph.
-  readonly statusData = computed(() => {
-    const stats = this.statistics();
-
-    if (!stats) {
-      return [];
-    }
-
-    const rows = [
-      {
-        label: 'Draft',
-        count: stats.draft,
-        color: '#94A3B8'
-      },
-      {
-        label: 'Submitted',
-        count: stats.submitted,
-        color: '#3B82F6'
-      },
-      {
-        label: 'Pending Finance',
-        count: stats.pendingFinance,
-        color: '#D6A43B'
-      },
-      {
-        label: 'Ordered',
-        count: stats.ordered,
-        color: '#29945A'
-      },
-      {
-        label: 'Rejected',
-        count: stats.rejected,
-        color: '#DC6262'
-      },
-      {
-        label: 'Cancelled',
-        count: stats.cancelled,
-        color: '#64748B'
-      }
-    ];
-
-    const maximum = Math.max(
-      ...rows.map(row => row.count),
-      1
-    );
-
-    return rows.map(row => ({
-      ...row,
-      percentage: (row.count / maximum) * 100
-    }));
+    stream: ({ params }) =>
+      this.dashboardAnalyticsService.getPurchaseRequestTrend(
+        params.from,
+        params.to
+      )
   });
 
-  // Expose user-friendly loading errors.
+  readonly loading = this.trendResource.isLoading;
+
   readonly error = computed(() => {
-    const err = this.analyticsResource.error();
+
+    const err = this.trendResource.error();
 
     if (!err) {
       return null;
@@ -170,13 +99,182 @@ export class DashboardAnalytics {
     if (err instanceof HttpErrorResponse) {
       return err.error?.detail
         ?? err.error?.message
-        ?? 'Unable to load dashboard analytics. Please try again.';
+        ?? 'Unable to load purchase request analytics. Please try again.';
     }
 
-    return 'Unable to load dashboard analytics. Please try again.';
+    return 'Unable to load purchase request analytics. Please try again.';
   });
 
-  reload(): void {
-    this.analyticsResource.reload();
+  /**
+   * Indicates whether the API returned any submissions.
+   */
+  readonly hasTrendData = computed(() =>
+    (this.trendResource.value() ?? [])
+      .some(point => point.count > 0)
+  );
+
+  /**
+   * Builds a continuous daily timeline.
+   * Dates missing from the API response receive a count of zero.
+   */
+  readonly chartData = computed<ChartData<'line'>>(() => {
+
+    const points = this.trendResource.value() ?? [];
+    const range = this.dateRange();
+
+    const counts = new Map(
+      points.map(point => [point.date, point.count])
+    );
+
+    const labels: string[] = [];
+    const values: number[] = [];
+
+    const cursor = new Date(`${range.from}T00:00:00`);
+    const end = new Date(`${range.to}T00:00:00`);
+
+    while (cursor <= end) {
+
+      const dateKey = this.formatDate(cursor);
+
+      labels.push(
+        cursor.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric'
+        })
+      );
+
+      values.push(counts.get(dateKey) ?? 0);
+
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: 'Submitted Requests',
+          data: values,
+          borderColor: '#21BAB7',
+          backgroundColor: 'rgba(33, 186, 183, 0.12)',
+          pointBackgroundColor: '#21BAB7',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          borderWidth: 3,
+          tension: 0.35,
+          fill: true
+        }
+      ]
+    };
+  });
+
+  /**
+   * Chart configuration.
+   */
+  readonly chartOptions: ChartOptions<'line'> = {
+
+    responsive: true,
+    maintainAspectRatio: false,
+
+    interaction: {
+      intersect: false,
+      mode: 'index'
+    },
+
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+        align: 'end'
+      },
+
+      tooltip: {
+        enabled: true
+      }
+    },
+
+    scales: {
+
+      x: {
+        grid: {
+          display: false
+        },
+
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 12,
+          maxRotation: 0
+        },
+
+        title: {
+          display: true,
+          text: 'Date'
+        }
+      },
+
+      y: {
+        beginAtZero: true,
+
+        ticks: {
+          precision: 0,
+          stepSize: 1
+        },
+
+        title: {
+          display: true,
+          text: 'Number of Requests'
+        }
+      }
+    }
+  };
+
+  /**
+   * Changes the date range and reloads the graph.
+   */
+  changeRange(range: TrendRange): void {
+    this.selectedRange.set(range);
   }
+
+  /**
+   * Manually retries loading the graph.
+   */
+  reload(): void {
+    this.trendResource.reload();
+  }
+
+  // Dashboard summary resource
+readonly summaryResource = rxResource({
+  params: () => true,
+  stream: () => this.dashboardAnalyticsService.getPurchaseRequestSummary()
+});
+
+// Summary data
+readonly summary = computed<PurchaseRequestSummary | null>(
+  () => this.summaryResource.value() ?? null
+);
+
+// Summary loading state
+readonly summaryLoading = computed(
+  () => this.summaryResource.isLoading()
+);
+
+// Summary error state
+readonly summaryError = computed(() => {
+  const error = this.summaryResource.error();
+
+  if (!error) {
+    return null;
+  }
+
+  if (error instanceof HttpErrorResponse) {
+    return error.error?.detail
+      ?? error.error?.message
+      ?? 'Unable to load dashboard summary.';
+  }
+
+  return 'Unable to load dashboard summary.';
+});
+
+
 }

@@ -1,81 +1,340 @@
 
 .login-page {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(420px, 46%) minmax(0, 54%);
+  background: linear-gradient(
+    180deg,
+    #168F91 0%,
+    #258D9B 20%,
+    #367C9E 40%,
+    #45669A 60%,
+    #514B8C 80%,
+    #4B1E78 100%
+  );
+}
+
+// LEFT PANEL
+
+.login-panel {
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
- background: #f5f5fa;
-  padding: 24px;
+  padding: 45px 55px;
+  background: #ffffff;
 }
 
-.login-card {
+.login-content {
   width: 100%;
-  max-width: 420px;
-  padding: 36px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  max-width: 410px;
+}
 
+// BANK BRANDING
+
+.bank-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 22px;
+}
+
+.bank-name {
+  color: #4B1E78;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.bank-caption {
+  color: #168F91;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.brand-divider {
+  height: 1px;
+  background: #e9edf2;
+  margin-bottom: 30px;
+}
+
+// APPLICATION BRANDING
+
+.application-brand {
   h1 {
-    text-align: center;
-    margin-bottom: 8px;
+    margin: 0;
     color: #4B1E78;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
   }
 
-  .subtitle {
-    text-align: center;
+  p {
+    margin: 7px 0 0;
     color: #667085;
-    margin-bottom: 30px;
+    font-size: 14px;
   }
 }
+
+// WELCOME MESSAGE
+
+.welcome-message {
+  margin: 42px 0 28px;
+
+  h2 {
+    margin: 0 0 8px;
+    color: #263445;
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #84909f;
+    font-size: 14px;
+  }
+}
+
+// FORM
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 9px;
+  margin-bottom: 22px;
 
   label {
-    font-weight: 600;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 650;
   }
 
   input {
-    padding: 12px;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    font-size: 15px;
+    width: 100%;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 0 15px;
+
+    border: 1px solid #d8dee9;
+    border-radius: 8px;
+    background: #f9fafc;
+
+    color: #263445;
+    font-family: inherit;
+    font-size: 14px;
+
+    transition: all 0.2s ease;
+
+    &::placeholder {
+      color: #a0a9b6;
+    }
+
+    &:hover {
+      border-color: #9caec2;
+    }
 
     &:focus {
-      outline: 2px solid #84adff;
-      border-color: #3677d5;
+      outline: none;
+      border-color: #168F91;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(22, 143, 145, 0.13);
     }
   }
 
   small {
     color: #d92d20;
+    font-size: 12px;
   }
 }
 
+// ERROR
+
 .error-message {
-  color: #d92d20;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #fecdca;
+  border-radius: 8px;
   background: #fef3f2;
-  padding: 12px;
-  border-radius: 6px;
-  margin-bottom: 16px;
+  color: #b42318;
+  font-size: 13px;
 }
 
-button {
+// BUTTON
+
+.login-button {
   width: 100%;
-  padding: 13px;
+  min-height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
   border: none;
-  border-radius: 6px;
-  background: #17365d;
-  color: white;
-  font-size: 16px;
+  border-radius: 8px;
+
+  background: linear-gradient(
+    100deg,
+    #168F91,
+    #367C9E 55%,
+    #4B1E78
+  );
+
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 
+  box-shadow: 0 5px 14px rgba(75, 30, 120, 0.17);
+
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(75, 30, 120, 0.25);
+  }
+
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.65;
     cursor: not-allowed;
+  }
+}
+
+.button-loader {
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// FOOTER
+
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+
+  span {
+    color: #98a2b3;
+    font-size: 11px;
+  }
+
+  span:last-child {
+    color: #667085;
+    font-weight: 600;
+  }
+}
+
+// RIGHT VISUAL PANEL
+
+.visual-panel {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(22, 143, 145, 0.08),
+      rgba(75, 30, 120, 0.25)
+    ),
+    url('../../../public/images/hibret-tower1.png');
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.visual-overlay {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: flex-end;
+  padding: 65px;
+
+  background: linear-gradient(
+    0deg,
+    rgba(35, 30, 75, 0.83) 0%,
+    rgba(35, 30, 75, 0.35) 35%,
+    transparent 75%
+  );
+}
+
+.visual-caption {
+  max-width: 500px;
+  color: #ffffff;
+
+  .visual-label {
+    display: inline-block;
+    margin-bottom: 17px;
+    padding: 7px 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(28px, 3vw, 43px);
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  p {
+    max-width: 430px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+}
+
+// RESPONSIVE
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: minmax(350px, 48%) minmax(0, 52%);
+  }
+
+  .login-panel {
+    padding: 35px 28px;
+  }
+
+  .visual-overlay {
+    padding: 35px;
+  }
+}
+
+@media (max-width: 650px) {
+  .login-page {
+    display: block;
+    background: #ffffff;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    padding: 35px 24px;
+  }
+
+  .visual-panel {
+    display: none;
   }
 }
